@@ -1,0 +1,50 @@
+$(BINARYDIR	Makefile	/^$(BINARYDIR):$/
+$(BINARYDIR)/$(TARGETNAME	Makefile	/^$(BINARYDIR)\/$(TARGETNAME): $(all_objs) $(EXTERNAL/
+$(BINARYDIR)/$(TARGETNAME	Makefile	/^$(BINARYDIR)\/$(TARGETNAME): $(all_objs) $(EXTERNAL/
+$(BINARYDIR)/$(TARGETNAME	Makefile	/^$(BINARYDIR)\/$(TARGETNAME): $(all_objs)$/
+$(BINARYDIR)/$(basename $(TARGETNAME)).bin	Makefile	/^$(BINARYDIR)\/$(basename $(TARGETNAME)).bin: $(BINA/
+$(BINARYDIR)/%.o	Makefile	/^$(BINARYDIR)\/%.o : src\/%.cpp $(all_make_files) |$(/
+$(BINARYDIR)/%.o	Makefile	/^$(BINARYDIR)\/%.o : src\/%.c $(all_make_files) |$(BI/
+$(BINARYDIR)/%.o	Makefile	/^$(BINARYDIR)\/%.o : %.S $(all_make_files) |$(BINARY/
+$(BINARYDIR)/%.o	Makefile	/^$(BINARYDIR)\/%.o : %.s $(all_make_files) |$(BINARY/
+-include $(all_objs	Makefile	/^-include $(all_objs:.o=.dep)$/
+ASFLAGS +	Makefile	/^ASFLAGS += $(COMMONFLAGS)$/
+ASFLAGS +	Makefile	/^ASFLAGS += $(addprefix -D,$(PREPROCESSOR_MACROS))$/
+BINARYDIR	debug.mak	1
+CFLAGS +	Makefile	/^CFLAGS += $(COMMONFLAGS)$/
+CFLAGS +	Makefile	/^CFLAGS += $(addprefix -I,$(INCLUDE_DIRS))$/
+CFLAGS +	Makefile	/^CFLAGS += $(addprefix -D,$(PREPROCESSOR_MACROS))$/
+CFLAGS +	Makefile	/^CFLAGS += $(addprefix -framework ,$(MACOS_FRAMEWOR/
+CONFIG ?	Makefile	/^CONFIG ?= DEBUG$/
+CONFIGURATION_FLAGS_FILE	Makefile	/^CONFIGURATION_FLAGS_FILE := $(call to_lowercase,$(/
+CONFIGURATION_LINKER_SCRIPT	Makefile	/^CONFIGURATION_LINKER_SCRIPT := $(LINKER_SCRIPT)$/
+CXXFLAGS +	Makefile	/^CXXFLAGS += $(COMMONFLAGS)$/
+CXXFLAGS +	Makefile	/^CXXFLAGS += $(addprefix -I,$(INCLUDE_DIRS))$/
+CXXFLAGS +	Makefile	/^CXXFLAGS += $(addprefix -D,$(PREPROCESSOR_MACROS))/
+CXXFLAGS +	Makefile	/^CXXFLAGS += $(addprefix -framework ,$(MACOS_FRAMEW/
+DIR_SRC	Makefile	/^DIR_SRC = src$/
+EXTERNAL_LIBS	Makefile	/^EXTERNAL_LIBS :=$/
+EXTERNAL_LIBS_COPIED	Makefile	/^EXTERNAL_LIBS_COPIED := $(foreach lib, $(EXTERNAL_/
+LDFLAGS +	Makefile	/^LDFLAGS += -T$(LINKER_SCRIPT)$/
+LDFLAGS +	Makefile	/^LDFLAGS += $(COMMONFLAGS)$/
+LDFLAGS +	Makefile	/^LDFLAGS += $(addprefix -framework ,$(MACOS_FRAMEWO/
+LDFLAGS +	Makefile	/^LDFLAGS += $(addprefix -L,$(LIBRARY_DIRS))$/
+LIBRARY_LDFLAGS	Makefile	/^LIBRARY_LDFLAGS = $(addprefix -l,$(LIBRARY_NAMES))/
+LIBRARY_LDFLAGS +	Makefile	/^LIBRARY_LDFLAGS += $(ADDITIONAL_LINKER_INPUTS)$/
+LIBRARY_SHARE	Makefile	/^LIBRARY_SHARE :=$/
+LINKER_SCRIPT	Makefile	/^LINKER_SCRIPT := $(CONFIGURATION_LINKER_SCRIPT)$/
+SOURCEFILES	Makefile	/^SOURCEFILES := $(wildcard ${DIR_SRC}\/*.c) $(wildca/
+Select_Mode	Config.ini	3
+TARGETNAME	Makefile	/^TARGETNAME := VEHTYPE_HB$/
+TARGETTYPE	Makefile	/^TARGETTYPE := APP$/
+all	Makefile	/^all: $(BINARYDIR)\/$(basename $(TARGETNAME)).bin$/
+all	Makefile	/^all: $(BINARYDIR)\/$(TARGETNAME)$/
+all_make_files	Makefile	/^all_make_files := Makefile $(CONFIGURATION_FLAGS_F/
+all_objs	Makefile	/^all_objs := $(addprefix $(BINARYDIR)\/, $(notdir $(/
+clean	Makefile	/^clean:$/
+error	Makefile	/^error:$/
+source_obj1	Makefile	/^source_obj1 := $(all_source_files:.cpp=.o)$/
+source_obj2	Makefile	/^source_obj2 := $(source_obj1:.c=.o)$/
+source_obj3	Makefile	/^source_obj3 := $(source_obj2:.s=.o)$/
+source_objs	Makefile	/^source_objs := $(source_obj3:.S=.o)$/
+to_lowercase	Makefile	/^to_lowercase = $(subst A,a,$(subst B,b,$(subst C,c/
