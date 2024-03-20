@@ -20,27 +20,27 @@ uint8_t BCC(uint8_t *data,int len)
 void Parsing_DataFrame(uint8_t *data,int len)
 {
     if(len < 16){
-        log_message(ERROR,"串口接收的数据异常，数据长度小于16字节，len=%d",len);
+        log_message(ERROR,"串口接收的数据异常:数据长度小于16字节，len=%d",len);
         return ;
     }
 
     for(int i=0; i<len-15;i++){
         if(data[i]==0x3C && data[i+15]==0x3E){
 
-            uint8_t bcc = BCC(data+1,13);
+            uint8_t bcc = BCC(data+i+1,13);
             if(bcc == 0x3C || bcc == 0x3E)
                 bcc++;
-            if(bcc != data[14]){
-                log_message(ERROR,"接收的BCC校验码错误");
+            if(bcc != data[i+14]){
+                log_message(ERROR,"接收的BCC校验码错误,应为%02X",bcc);
                 return ;
             }
 
             if(data[i+1] == 0x30){
                 log_message(INFO,"接收到头车信息的请求");
                 HandleHeadVehRequest(data+2,12);
-            }else if(data[i]==0x31){
+            }else if(data[i+1]==0x31){
                 log_message(INFO,"接收到固定车牌车辆信息的请求");
-                HandleFixedVehRequest(data+12,12);
+                HandleFixedVehRequest(data+2,12);
             }else{
                 log_message(ERROR,"未知命令号：%02X",data[i+1]);
                 return ;
@@ -77,6 +77,7 @@ void HandleFixedVehRequest(uint8_t *vehPlateData,int len)
     }
     charset_convert_GBK_TO_UTF8(vehPlateGBK,strlen(vehPlateGBK),vehPlateUTF8,sizeof(vehPlateUTF8));
 
+    log_message(INFO,"vehPlateUTF8 %d字节:%s",strlen(vehPlateUTF8),vehPlateUTF8);
     //根据车牌，从队列获取车辆数据
     Response_Info info = AIVehTypeMng::Instance().UploadResult(vehPlateUTF8,PLATE);
     Send_VehicleFrame(FIXED,info);
@@ -92,12 +93,12 @@ int Send_VehicleFrame(uint8_t type, Response_Info info)
     //设置帧起始标志
     sbuf[0] = 0x3C;     
     //设置命令号
-    if(type!=0x32 || type!=0x34 || type!=0x35){
-        log_message(ERROR,"发送车型信息的命令号有误，type：%02X",type);
+    if(type!=0x32 && type!=0x34 && type!=0x35){
+        log_message(ERROR,"发送车型信息的命令号有误，type：0x%02X",type);
         return -1;
     }
     sbuf[1] = type; 
-    log_message(INFO,"发送车型信息的命令号正确，type：%02X",type);
+    log_message(INFO,"发送车型信息的命令号正确，type：0x%02X",type);
 
     //设置车牌
     char vehPlate_utf8[12] = {0};
@@ -108,19 +109,20 @@ int Send_VehicleFrame(uint8_t type, Response_Info info)
 
     //设置颜色
     int vehColorNum = -1;
-    if(info.vehColor == "蓝"){
+    if(info.vehPlateColor == "蓝"){
         vehColorNum = 0;
-    }else if(info.vehColor == "黄"){
+    }else if(info.vehPlateColor == "黄"){
         vehColorNum = 1;
-    }else if(info.vehColor == "黑"){
+    }else if(info.vehPlateColor == "黑"){
         vehColorNum = 2;
-    }else if(info.vehColor == "白"){
+    }else if(info.vehPlateColor == "白"){
         vehColorNum = 3;
-    }else if(info.vehColor == "黄绿"){
+    }else if(info.vehPlateColor == "黄绿"){
         vehColorNum = 5;
-    }else if(info.vehColor == "绿"){
+    }else if(info.vehPlateColor == "绿"){
         vehColorNum = 11;
     }else {
+        log_message(ERROR,"颜色未知，发送失败。info.vehColor：%s",info.vehPlateColor.c_str());
         return -1;
     }
     sbuf[14] = vehColorNum/10 + 48; //正整数转字符

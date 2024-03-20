@@ -37,29 +37,6 @@ typedef struct RESPONSE_INFO {
 
     RESPONSE_INFO() = default; // 默认构造函数
 
-    // 自定义拷贝构造函数
-    RESPONSE_INFO(const RESPONSE_INFO &other)
-    {
-        // 使用拷贝构造函数逐个复制成员变量
-        deviceId = other.deviceId;
-        checkTime = other.checkTime;
-        vehPlate = other.vehPlate;
-        vehPlateColor = other.vehPlateColor;
-        vehType = other.vehType;
-        vehicleLengthMeter = other.vehicleLengthMeter;
-        vehicleWidthMeter = other.vehicleWidthMeter;
-        vehicleHeightMeter = other.vehicleHeightMeter;
-        vehSize = other.vehSize;
-        vehColor = other.vehColor;      
-        axleCount = other.axleCount;     
-        guid = other.guid;
-        platePic = other.platePic;
-        headPic = other.headPic;
-        tailPic = other.tailPic;
-        wholePic = other.wholePic;
-        vehVideo = other.vehVideo;
-    }
-
     RESPONSE_INFO &operator=(const RESPONSE_INFO &other)
     {
         if (this != &other) { // 检查是否为自我赋值
@@ -80,6 +57,8 @@ typedef struct RESPONSE_INFO {
             tailPic = other.tailPic;
             wholePic = other.wholePic;
             vehVideo = other.vehVideo;
+
+            nDelTime = other.nDelTime;
             return *this;
         }
 

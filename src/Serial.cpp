@@ -17,6 +17,19 @@
 
 using namespace std;
 
+string stringToHexstr(uint8_t *srcStr,int len)
+{
+	string outStr;
+	char tmp[2]={0};
+
+	for(int i = 0; i<len; i++){
+		sprintf(tmp,"%02X ",srcStr[i]);
+		outStr.append(tmp);;
+	}
+
+	return outStr;
+}
+
 Serial::Serial()
 {
 	fd = -1;
@@ -81,12 +94,8 @@ bool Serial::writeData(const void *data, int len)
 		return false;
 	}
 
-	uint8_t *datatmp = (uint8_t*) data;
-	printf("串口发送%d字节：",len);
-	for(int i=0; i<len; i++){
-		printf("%02X ",datatmp[i]);
-	}
-	printf("\n");
+	string tmpStr = stringToHexstr((uint8_t *)data,ret);
+	log_message(INFO,"串口发送%d字节：%s",ret,tmpStr.c_str());
 
 	return true;
 }
@@ -132,11 +141,8 @@ void *RecvThread(void *arg)
 		memset(rbuf,0,sizeof(rbuf));
 		ret = serial->readData(rbuf,sizeof(rbuf)-1,1,0);	//非阻塞，等待一秒读取数据
 		if(ret >0){
-			printf("串口接收%d字节：",ret);
-			for(int i=0; i<ret; i++){
-				printf("%02X ",rbuf[i]);
-			}
-			printf("\n");
+			string tmpStr = stringToHexstr(rbuf,ret);
+			log_message(INFO,"串口接收%d字节：%s",ret,tmpStr.c_str());
 			Parsing_DataFrame(rbuf,ret);
 		}
 	}

@@ -76,6 +76,7 @@ void AIVT_RequestHandLer::handleRequest(HTTPServerRequest &request, HTTPServerRe
 
 void AIVT_RequestHandLer::handleRegResult(std::string &data)
 {
+
     Poco::JSON::Parser jsonParser;
     log_message(INFO,"handleRegResult:");
     Poco::JSON::Object::Ptr object = jsonParser.parse(data).extract<Poco::JSON::Object::Ptr>();
@@ -121,18 +122,12 @@ void AIVT_RequestHandLer::handleRegResult(std::string &data)
         log_message(INFO,"info.vehType:%s",info.vehType.c_str());
     }
 
-    char timeBuf[32] = {0};
-    time_t RealTime = 0;
+    time_t RealTime = time(NULL);
     // 检测时间
-    if (object->get("sendStamp").isString()) {
-        RealTime = stol(object->get("sendStamp").toString()) / 1000;
-        // cout << RealTime << endl;
-        UnixToChrTime(RealTime, timeBuf);
-        info.checkTime = string(timeBuf);
-        // std::cout << "info.checkTime:" << info.checkTime << std::endl;
-    }
-    //保存检测时间，用于判断是否删除
     info.nDelTime = RealTime;
+    log_message(INFO,"info.nDelTime=%ld",info.nDelTime);
+
+
 
     // // 是否有车头图像
     // if (object->get("headImgBase64").isString()) {
@@ -216,13 +211,14 @@ void AIVT_RequestHandLer::handleRegResult(std::string &data)
             Send_VehicleFrame(ACTIVE,info);
         }else if(g_select_mode == 2){
             //上传数据到链表
-            AIVehTypeMng::Instance().PushRegResult(info);   
+            AIVehTypeMng::Instance().PushRegResult(info); 
+
         }
     }else{
         log_message(ERROR,"车型设备接收数据不全,dataRelayFlag=%02X",dataRelayFlag);
     }
-    info.clearData();
 
+    info.clearData();
 }
 
 std::string AIVT_RequestHandLer::currentDateToString()
@@ -249,6 +245,7 @@ void AIVT_RequestHandLer::handleHeartBeat(std::string &data)
 
 void AIVT_RequestHandLer::handleVideoResult(std::string &data)
 {
+
     Poco::JSON::Parser jsonParser;
     // std::cout << "handleVideoResult" << std::endl;
     log_message(INFO,"handleVideoResult");

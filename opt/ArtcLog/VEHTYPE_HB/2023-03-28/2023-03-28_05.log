@@ -1,0 +1,13 @@
+[ INFO  ][05:01:34.924][3800]==================================LOG INIT====================================
+[ INFO  ][05:01:34.924][3800]读取到配置文件信息，[MODE.Select_Mode]:1
+[ INFO  ][05:01:34.924][3800]读取到配置文件信息，[SERIAL.SerialPath]:/dev/ttyS6
+[ INFO  ][05:01:34.926][3800]设备此时为默认主动上传模式
+[ INFO  ][05:01:34.928][3802]readIniCfg m_nServerPort:10001
+[ INFO  ][05:01:34.929][3802]receive http server start
+[ INFO  ][05:01:39.550][3803]handleRegResult:
+[ INFO  ][05:01:39.550][3803]info.vehPlate:测A99999
+[ INFO  ][05:01:39.550][3803]info.vehPlateColor:蓝
+[ INFO  ][05:01:39.550][3803]info.vehType:1
+[ INFO  ][05:01:39.550][3803]info.axleCount:2
+[ INFO  ][05:01:39.550][3803]接收到车型数据 车牌:测A99999 车型:1
+[ INFO  ][05:01:39.550][3803]发送车型信息的命令号正确，type：0x32

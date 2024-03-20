@@ -41,12 +41,12 @@ int main()
         return -1;
     }
     // 发送心跳线程
-    result = pthread_create(&HeartBeat_ID, NULL, HeartBeatThread, NULL);
-    if (result != 0) {
-        printf("定时发送心跳线程创建失败\n");
-        log_message(ERROR, "定时发送心跳线程创建失败");
-        return -1;
-    }
+    // result = pthread_create(&HeartBeat_ID, NULL, HeartBeatThread, NULL);
+    // if (result != 0) {
+    //     printf("定时发送心跳线程创建失败\n");
+    //     log_message(ERROR, "定时发送心跳线程创建失败");
+    //     return -1;
+    // }
 
     // 判断设备是否为主动上传模式/等待请求上传模式
     if (g_select_mode == 1) {

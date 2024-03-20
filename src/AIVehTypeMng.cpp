@@ -32,10 +32,11 @@ AIVehTypeMng::~AIVehTypeMng()
 
 void *ClearListThread(void *pUser)
 {
+    log_message(INFO,"检测超时清理车型信息线程启动！");
     AIVehTypeMng *pMng = (AIVehTypeMng *)pUser;
     while (!pMng->m_bExit) {
         pMng->ClearTimeoutList();
-        sleep(60); // 60000毫秒 60s
+        sleep(30); // 60000毫秒 60s
     }
     return NULL;
 }
@@ -52,8 +53,11 @@ int AIVehTypeMng::Init()
 void AIVehTypeMng::ClearTimeoutList()
 {
     time_t curTime = time(NULL);
+    // log_message(INFO,"链表中有%d个元素",m_queRegResult.size());
     for (list<Response_Info>::iterator iter = m_queRegResult.begin(); iter != m_queRegResult.end();) {
-        if (curTime - iter->nDelTime > 3600) { // 一小时清一次
+        log_message(INFO,"curTime - iter->nDelTime = %ld",(long)(curTime - iter->nDelTime));
+        if (curTime - iter->nDelTime > 60) { // 3600秒 一小时清一次
+            log_message(INFO,"超时60秒，清除车牌%s的车型信息",iter->vehPlate.c_str());
             iter = m_queRegResult.erase(iter);
         } else {
             iter++;
@@ -192,7 +196,7 @@ Response_Info AIVehTypeMng::getVehicleInfoFromPlate(string strPlateNo, int metho
         }
         // 通过GUID查找
         else if (method == GUID) {
-            for (list<Response_Info>::iterator iter = m_queRegResult.begin(); iter != m_queRegResult.end(); iter++) {
+            for (list<Response_Info>::reverse_iterator iter = m_queRegResult.rbegin(); iter != m_queRegResult.rend(); iter++) {
                 if (strPlateNo == (*iter).guid) {
                     log_message(INFO,"GUID查询到结果 车牌:%s GUID:%s 车型:%s",(*iter).vehPlate.c_str(),(*iter).guid.c_str(),(*iter).vehType.c_str());
                     return *iter;
