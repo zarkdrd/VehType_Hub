@@ -88,8 +88,8 @@ void AIVT_RequestHandLer::handleRegResult(std::string &data)
     if (object->get("plateNo").isString()) {
         info.vehPlate = object->get("plateNo").toString();
         dataRelayFlag |= 0x01;
-        // std::cout << "info.vehPlate:" << info.vehPlate << std::endl;
-        log_message(INFO,"info.vehPlate:%s",info.vehPlate.c_str());
+        std::cout << "info.vehPlate:" << info.vehPlate << std::endl;
+        // log_message(INFO,"info.vehPlate:%s",info.vehPlate.c_str());
     }
 
     // 车头车牌颜色
@@ -102,8 +102,8 @@ void AIVT_RequestHandLer::handleRegResult(std::string &data)
             info.vehPlateColor = "未知";
         }
         dataRelayFlag |= 0x02;
-        // std::cout << "info.vehPlateColor:" << info.vehPlateColor << std::endl;
-        log_message(INFO,"info.vehPlateColor:%s",info.vehPlateColor.c_str());
+        std::cout << "info.vehPlateColor:" << info.vehPlateColor << std::endl;
+        // log_message(INFO,"info.vehPlateColor:%s",info.vehPlateColor.c_str());
     }
 
     // 收费车型
@@ -118,8 +118,8 @@ void AIVT_RequestHandLer::handleRegResult(std::string &data)
             info.vehType = "0"; //未知车型
         }
         dataRelayFlag |= 0x04;
-        // std::cout << "info.vehType:" << info.vehType << std::endl;
-        log_message(INFO,"info.vehType:%s",info.vehType.c_str());
+        std::cout << "info.vehType:" << info.vehType << std::endl;
+        // log_message(INFO,"info.vehType:%s",info.vehType.c_str());
     }
 
     time_t RealTime = time(NULL);
@@ -174,8 +174,8 @@ void AIVT_RequestHandLer::handleRegResult(std::string &data)
     if (object->get("axleCount").isNumeric()) {
         info.axleCount  = to_string(object->getValue<int>("axleCount"));
         dataRelayFlag |= 0x08;
-        // std::cout << "info.axleCount:" << atoi(info.axleCount.c_str()) << std::endl;
-        log_message(INFO,"info.axleCount:%d",atoi(info.axleCount.c_str()));
+        std::cout << "info.axleCount:" << atoi(info.axleCount.c_str()) << std::endl;
+        // log_message(INFO,"info.axleCount:%d",atoi(info.axleCount.c_str()));
     }
 
     // double vehicleLengthMeter = 0;
@@ -204,7 +204,7 @@ void AIVT_RequestHandLer::handleRegResult(std::string &data)
     // 厂商编号
     // info.deviceId = "0";
 
-    log_message(INFO,"接收到车型数据 车牌:%s 车型:%s",info.vehPlate.c_str(),info.vehType.c_str());
+    log_message(INFO,"接收到车型数据 车牌:%s  车牌颜色：%s 车型:%s 轴数：%s",info.vehPlate.c_str(),info.vehPlateColor.c_str(),info.vehType.c_str(),info.axleCount.c_str());
     if(dataRelayFlag == 0x0F){
         //判断是否为主动模式/等待模式
         if(g_select_mode == 1){

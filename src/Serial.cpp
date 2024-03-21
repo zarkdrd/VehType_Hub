@@ -94,8 +94,19 @@ bool Serial::writeData(const void *data, int len)
 		return false;
 	}
 
+	uint8_t *sbuf = (uint8_t *)data;
+	if(sbuf[1]==0x32){
+        log_message(INFO,"发送主动上传信息帧%d字节：",ret);
+    }else if(sbuf[1]==0x34){
+        log_message(INFO,"发送头车的信息帧%d字节：",ret);
+    }else if(sbuf[1]==0x35){
+        log_message(INFO,"发送固定车牌信息帧%d字节：",ret);
+    }else if(sbuf[1]==0x33){
+        log_message(INFO,"发送心跳帧%d字节：",ret);
+    }
+
 	string tmpStr = stringToHexstr((uint8_t *)data,ret);
-	log_message(INFO,"串口发送%d字节：%s",ret,tmpStr.c_str());
+	log_message(INFO,"%s",tmpStr.c_str());
 
 	return true;
 }

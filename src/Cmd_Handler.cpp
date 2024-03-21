@@ -98,7 +98,7 @@ int Send_VehicleFrame(uint8_t type, Response_Info info)
         return -1;
     }
     sbuf[1] = type; 
-    log_message(INFO,"发送车型信息的命令号正确，type：0x%02X",type);
+    // log_message(INFO,"发送车型信息的命令号正确，type：0x%02X",type);
 
     //设置车牌
     char vehPlate_utf8[12] = {0};
@@ -171,7 +171,7 @@ int Send_HeartBeat(void)
     uint8_t sbuf[23] = {0};
     uint8_t timebuf[20] = {0};
     Getchr_LocaltimeSec(timebuf);
-    printf("时间字符串timebuf：%s\n",timebuf);
+    // printf("时间字符串timebuf：%s\n",timebuf);
 
     //设置帧起始标志
     sbuf[0] = 0x3C;

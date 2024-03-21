@@ -124,7 +124,7 @@ public:
     int GetState();
 
     // 将注册结果放入队列
-    void PushRegResult(Response_Info stVehInfo);
+    void PushRegResult(Response_Info& stVehInfo);
 
     // // 调用回调函数
     // void InvokeCallBack(Response_Info *pVehicleInfo);

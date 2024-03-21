@@ -53,7 +53,7 @@ int AIVehTypeMng::Init()
 void AIVehTypeMng::ClearTimeoutList()
 {
     time_t curTime = time(NULL);
-    // log_message(INFO,"链表中有%d个元素",m_queRegResult.size());
+    log_message(INFO,"链表中有%d个元素",m_queRegResult.size());
     for (list<Response_Info>::iterator iter = m_queRegResult.begin(); iter != m_queRegResult.end();) {
         log_message(INFO,"curTime - iter->nDelTime = %ld",(long)(curTime - iter->nDelTime));
         if (curTime - iter->nDelTime > 60) { // 3600秒 一小时清一次
@@ -257,8 +257,9 @@ int AIVehTypeMng::GetState()
     return m_nStatus;
 }
 
-void AIVehTypeMng::PushRegResult(Response_Info stVehInfo)
+void AIVehTypeMng::PushRegResult(Response_Info& stVehInfo)
 {
+    std::cout<<"nDelTime="<<stVehInfo.nDelTime<<std::endl;
     m_queRegResult.push_back(stVehInfo);
     // if (m_queRegResult.size() > 10) {
     //     m_queRegResult.erase(m_queRegResult.begin(), std::next(m_queRegResult.begin(), m_queRegResult.size() - 10));
