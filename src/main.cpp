@@ -25,17 +25,19 @@ bool g_isRunning = true;
 pthread_t VehType_ID,HeartBeat_ID,RecvData_ID;
 
 int main()
-{
+{   
+    
+    int ret = -1;
     // 先初始化一个日志
     LOG_INIT("ArtcLog");
     // 注册信号与处理函数
     signal(SIGINT, MySignalHandler);
 	signal(SIGSEGV, MySignalHandler);
-    // 获取上传模式
+    // 获取上传模式和心跳开关
     g_upload_mode = UploadMode();
     int heatSwitch = HeatSwitch();
 
-    // 判断通信方式，并初始化
+    // 判断通信方式，并初始化串口/网口
 #if COMMUNICATION       
     string serial_path = SerialPath();
     // printf("serial_path:%s\n",serial_path.c_str());
@@ -51,40 +53,40 @@ int main()
     g_udp->UdpStart();
 #endif
 
-    int result = -1;
     g_isRunning = true;
 
-    // 车型设备
-    result = pthread_create(&VehType_ID, NULL, http_server, &g_isRunning);
-    if (result != 0) {
-        printf("车型识别设备线程创建失败\n");
-        log_message(ERROR, "车型识别设备线程创建失败");
+    // 车型设备--对接小神瞳摄像头的http服务器线程
+    ret = pthread_create(&VehType_ID, NULL, http_server, &g_isRunning);
+    if (ret != 0) {
+        printf("对接摄像头的http服务器线程创建失败\n");
+        log_message(ERROR, "对接摄像头的http服务器线程创建失败");
         return -1;
     }
 
+    // 判断是否启动心跳
     if(heatSwitch){
         // 发送心跳线程
-        result = pthread_create(&HeartBeat_ID, NULL, HeartBeatThread, &g_isRunning);
-        if (result != 0) {
+        ret = pthread_create(&HeartBeat_ID, NULL, HeartBeatThread, &g_isRunning);
+        if (ret != 0) {
             printf("定时发送心跳线程创建失败\n");
             log_message(ERROR, "定时发送心跳线程创建失败");
             return -1;
         }
     }else{
-        log_message(INFO,"不启动心跳");
+        log_message(INFO,"心跳不启动");
     }
 
-    // 判断设备是否为主动上传模式/等待请求上传模式
+    // 判断设备上传模式
     if (g_upload_mode == 1) {
         //不需要创建接收线程
         log_message(INFO, "设备此时为默认主动上传模式");
     }else if(g_upload_mode == 2){
         log_message(INFO, "设备此时为等待请求上传模式");
          //创建接收线程
-        result = pthread_create(&RecvData_ID, NULL, RecvDataThread, &g_isRunning);
-        if (result != 0) {
-            printf("接收线程创建失败\n");
-            log_message(ERROR, "接收线程创建失败");
+        ret = pthread_create(&RecvData_ID, NULL, RecvDataThread, &g_isRunning);
+        if (ret != 0) {
+            printf("等待请求上传的接收线程创建失败\n");
+            log_message(ERROR, "等待请求上传的接收线程创建失败");
             return -1;
         }
     }else {

@@ -68,26 +68,26 @@ int charset_convert_UTF8_TO_GBK(char *in_buf, size_t in_left, char *out_buf, siz
     return charset_convert("UTF-8", "GBK", in_buf, in_left, out_buf, out_left);
 }
 
-int convert_test(void)
-{
-    const char *pIn = "hello 你好世界";
-    char pOut[100] = {0};
-    int outLen = 0;
-    int inLen = 0;
-    int iRet = -1;
+// int convert_test(void)
+// {
+//     const char *pIn = "hello 你好世界";
+//     char pOut[100] = {0};
+//     int outLen = 0;
+//     int inLen = 0;
+//     int iRet = -1;
 
-    inLen = strlen(pIn);
-    outLen = inLen * 10;
+//     inLen = strlen(pIn);
+//     outLen = inLen * 10;
 
-    iRet = charset_convert_GBK_TO_UTF8((char *)pIn, inLen, pOut, outLen);
-    if (-1 == iRet) {
-        return -1;
-    }
+//     iRet = charset_convert_GBK_TO_UTF8((char *)pIn, inLen, pOut, outLen);
+//     if (-1 == iRet) {
+//         return -1;
+//     }
 
-    printf("out = %s;\touLen = %d\n", pOut, iRet);
+//     printf("out = %s;\touLen = %d\n", pOut, iRet);
 
-    return 0;
-}
+//     return 0;
+// }
 
 char base64char[] = {
         'A','B','C','D','E','F','G','H','I','J',

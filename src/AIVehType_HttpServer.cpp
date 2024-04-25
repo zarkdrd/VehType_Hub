@@ -125,7 +125,8 @@ void AIVT_RequestHandLer::handleRegResult(std::string &data)
     time_t RealTime = time(NULL);
     // 检测时间
     info.nDelTime = RealTime;
-    log_message(INFO,"info.nDelTime=%ld",info.nDelTime);
+    std::cout<<"info.nDelTime="<<info.nDelTime<<std::endl;
+    // log_message(INFO,"info.nDelTime=%ld",info.nDelTime);
 
 
 
@@ -204,7 +205,7 @@ void AIVT_RequestHandLer::handleRegResult(std::string &data)
     // 厂商编号
     // info.deviceId = "0";
 
-    log_message(INFO,"接收到车型数据 车牌:%s  车牌颜色：%s 车型:%s 轴数：%s",info.vehPlate.c_str(),info.vehPlateColor.c_str(),info.vehType.c_str(),info.axleCount.c_str());
+    log_message(INFO,"接收到车型数据 车牌:%s 车牌颜色：%s 车型:%s 轴数：%s",info.vehPlate.c_str(),info.vehPlateColor.c_str(),info.vehType.c_str(),info.axleCount.c_str());
     if(dataRelayFlag == 0x0F){
         //判断是否为主动模式/等待模式
         if(g_upload_mode == 1){

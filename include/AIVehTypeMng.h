@@ -165,41 +165,41 @@ public:
     bool m_bExit;
 };
 
-// ResponseVehType类，用于管理ResponseVehType实例
-class ResponseVehType
-{
-public:
-    // ResponseVehType(const ResponseVehType&) = delete;
-    // ResponseVehType& operator=(const ResponseVehType&) = delete;
-    static ResponseVehType &Response()
-    {
-        static ResponseVehType response;
-        return response;
-    }
+// // ResponseVehType类，用于管理ResponseVehType实例
+// class ResponseVehType
+// {
+// public:
+//     // ResponseVehType(const ResponseVehType&) = delete;
+//     // ResponseVehType& operator=(const ResponseVehType&) = delete;
+//     static ResponseVehType &Response()
+//     {
+//         static ResponseVehType response;
+//         return response;
+//     }
 
-    // 初始化ResponseVehType实例
-    int Init();
+//     // 初始化ResponseVehType实例
+//     int Init();
 
-    // 处理接收的tcp数据
-    static void DealRecvTcpDataThread();
+//     // 处理接收的tcp数据
+//     static void DealRecvTcpDataThread();
 
-    // 启动http服务器
-    void StartHttpServer();
+//     // 启动http服务器
+//     void StartHttpServer();
 
-    // 停止http服务器
-    void StopHttpServer();
+//     // 停止http服务器
+//     void StopHttpServer();
 
-private:
-    ResponseVehType();
-    ~ResponseVehType();
+// private:
+//     ResponseVehType();
+//     ~ResponseVehType();
 
-    // 读取ini配置文件
-    void readIniCfg();
+//     // 读取ini配置文件
+//     void readIniCfg();
 
-private:
-    int m_nResponsePort;
-    HTTPServer *m_pHTTPServer;
+// private:
+//     int m_nResponsePort;
+//     HTTPServer *m_pHTTPServer;
 
-public:
-    bool m_bExit;
-};
+// public:
+//     bool m_bExit;
+// };

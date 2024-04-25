@@ -65,11 +65,11 @@ private:
 void *http_server(void *arg)
 {
     bool* pIsRunning = (bool*)arg;
-    log_message(INFO,"接收车型数据HTTP服务器线程启动!");
+    log_message(INFO,"对接摄像头的http服务器线程启动!");
     MyServerApp app;
     while(*pIsRunning){
         sleep(1);
     }
-    log_message(INFO,"接收车型数据HTTP服务器线程结束...");
+    log_message(INFO,"对接摄像头的http服务器线程结束...");
     return NULL;
 }

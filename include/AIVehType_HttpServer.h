@@ -45,25 +45,25 @@ public:
     HTTPRequestHandler *createRequestHandler(const HTTPServerRequest &request);
 };
 
-class ResponseMessageHandLer : public HTTPRequestHandler
-{
-public:
-    ResponseMessageHandLer() {}
-    void handleRequest(HTTPServerRequest &request, HTTPServerResponse &response);
+// class ResponseMessageHandLer : public HTTPRequestHandler
+// {
+// public:
+//     ResponseMessageHandLer() {}
+//     void handleRequest(HTTPServerRequest &request, HTTPServerResponse &response);
 
-private:
-    // 获取车型基本信息
-    void getVehData(std::string &vehPlate, std::string &vehPlateColor, HTTPServerResponse &response);
-    // 获取车型图片信息
-    void getVehPicVideo(std::string &guid, std::string &type, HTTPServerResponse &response);
-    // 获取车型识别数据
-    void getVehRecord(HTTPServerResponse &response);
-};
+// private:
+//     // 获取车型基本信息
+//     void getVehData(std::string &vehPlate, std::string &vehPlateColor, HTTPServerResponse &response);
+//     // 获取车型图片信息
+//     void getVehPicVideo(std::string &guid, std::string &type, HTTPServerResponse &response);
+//     // 获取车型识别数据
+//     void getVehRecord(HTTPServerResponse &response);
+// };
 
-class ResponseMessageFactory : public HTTPRequestHandlerFactory
-{
-public:
-    HTTPRequestHandler *createRequestHandler(const HTTPServerRequest &request);
-};
+// class ResponseMessageFactory : public HTTPRequestHandlerFactory
+// {
+// public:
+//     HTTPRequestHandler *createRequestHandler(const HTTPServerRequest &request);
+// };
 
 #endif // VLPR_HTTPSERVER_INCLUDED

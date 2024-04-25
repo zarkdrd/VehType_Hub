@@ -19,10 +19,12 @@ AIVehTypeMng::AIVehTypeMng()
     m_nMatchCount = 6;
     m_queRegResult.clear();
     m_queRegResultDel.clear();
+    m_bExit = false;
 }
 
 AIVehTypeMng::~AIVehTypeMng()
 {
+    m_bExit = true;
     StopHttpServer();
     if (m_pHTTPServer != nullptr) {
         delete m_pHTTPServer;
@@ -36,7 +38,7 @@ void *ClearListThread(void *pUser)
     AIVehTypeMng *pMng = (AIVehTypeMng *)pUser;
     while (!pMng->m_bExit) {
         pMng->ClearTimeoutList();
-        sleep(30); // 60000毫秒 60s
+        sleep(60); //  60s
     }
     log_message(INFO,"检测超时清理车型信息线程结束...");
     return NULL;
@@ -46,6 +48,7 @@ int AIVehTypeMng::Init()
 {
     readIniCfg();
     m_pHTTPServer = new HTTPServer(new RequestHandlerFactory, ServerSocket(m_nServerPort), new HTTPServerParams);
+    m_bExit = false;
     if(g_upload_mode == 2)
         pthread_create(&ClearList_id, NULL, ClearListThread, this);
     return 0;
@@ -54,11 +57,11 @@ int AIVehTypeMng::Init()
 void AIVehTypeMng::ClearTimeoutList()
 {
     time_t curTime = time(NULL);
-    log_message(INFO,"链表中有%d个元素",m_queRegResult.size());
+    log_message(INFO,"车型链表中有%d个元素",m_queRegResult.size());
     for (list<Response_Info>::iterator iter = m_queRegResult.begin(); iter != m_queRegResult.end();) {
         // log_message(INFO,"curTime - iter->nDelTime = %ld",(long)(curTime - iter->nDelTime));
-        if (curTime - iter->nDelTime > 60) { // 3600秒 一小时清一次
-            log_message(INFO,"清除超时60秒车牌%s的车型信息",iter->vehPlate.c_str());
+        if (curTime - iter->nDelTime > 3600) { // 3600秒 一小时清一次
+            log_message(INFO,"清除超时3600秒车牌%s的车型信息",iter->vehPlate.c_str());
             iter = m_queRegResult.erase(iter);
         } else {
             iter++;

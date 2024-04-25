@@ -53,6 +53,7 @@ bool SendData(const void *data, int len)
     }else if(sbuf[1]==0x35){
         log_message(INFO,"成功发送固定车牌信息帧%d字节:",ret);
     }else if(sbuf[1]==0x33){
+        return true;    //提前返回，不打印心跳
         log_message(INFO,"成功发送心跳帧%d字节:",ret);
     }
 
@@ -118,6 +119,8 @@ void HandleHeadVehRequest(uint8_t *vehPlateData,int len)
     }
     //从队列获取头部的车辆数据
     Response_Info info = AIVehTypeMng::Instance().getHeadVehicleInfo();
+    if(info.vehPlate.empty())
+        return ;
     Send_VehicleFrame(HEAD,info);
     return ;
 }
@@ -134,9 +137,11 @@ void HandleFixedVehRequest(uint8_t *vehPlateData,int len)
     }
     charset_convert_GBK_TO_UTF8(vehPlateGBK,strlen(vehPlateGBK),vehPlateUTF8,sizeof(vehPlateUTF8));
 
-    log_message(INFO,"vehPlateUTF8 %d字节:%s",strlen(vehPlateUTF8),vehPlateUTF8);
+    // log_message(INFO,"vehPlateUTF8 %d字节:%s",strlen(vehPlateUTF8),vehPlateUTF8);
     //根据车牌，从队列获取车辆数据
     Response_Info info = AIVehTypeMng::Instance().UploadResult(vehPlateUTF8,PLATE);
+    if(info.vehPlate.empty())
+        return ;
     Send_VehicleFrame(FIXED,info);
     return ;
 }
@@ -188,7 +193,7 @@ int Send_VehicleFrame(uint8_t type, Response_Info info)
     //设置轴数
     int axleCountNum = atoi(info.axleCount.c_str());
     if (axleCountNum == 0){
-        log_message(INFO,"轴数转换整数失败\n");
+        log_message(ERROR,"轴数转换整数失败\n");
         return -1;
     }
     sbuf[16] = axleCountNum/10 + 48;
@@ -197,7 +202,7 @@ int Send_VehicleFrame(uint8_t type, Response_Info info)
     //设置车型
     int vehTypeNum = atoi(info.vehType.c_str());
     if(vehTypeNum == 0){
-        log_message(INFO,"车型转换整数失败\n");
+        log_message(ERROR,"车型转换整数失败\n");
         return -1;
     }
     sbuf[18] = vehTypeNum/10 + 48;
@@ -272,7 +277,7 @@ void *HeartBeatThread(void *arg)
 void *RecvDataThread(void* arg)
 {
     bool* pIsRunning = (bool*) arg;
-    log_message(INFO,"接收线程启动！");
+    log_message(INFO,"等待请求上传的接收线程启动！");
 	unsigned char rbuf[1024];
 	int ret = -1;
 	while(*pIsRunning)
@@ -280,11 +285,11 @@ void *RecvDataThread(void* arg)
 		memset(rbuf,0,sizeof(rbuf));
 		ret = ReadData(rbuf,sizeof(rbuf)-1,1,0);	//非阻塞，等待一秒读取数据
 		if(ret >0){	
-			hex_message(INFO,"接收字节:",rbuf,ret);
+			hex_message(INFO,"收到上位机数据:",rbuf,ret);
 			Parsing_DataFrame(rbuf,ret);
 		}
 	}
-    log_message(INFO,"接收线程结束...");
+    log_message(INFO,"等待请求上传的接收线程结束...");
 	return NULL;
 }
 
