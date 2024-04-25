@@ -17,19 +17,6 @@
 
 using namespace std;
 
-string stringToHexstr(uint8_t *srcStr,int len)
-{
-	string outStr;
-	char tmp[2]={0};
-
-	for(int i = 0; i<len; i++){
-		sprintf(tmp,"%02X ",srcStr[i]);
-		outStr.append(tmp);;
-	}
-
-	return outStr;
-}
-
 Serial::Serial()
 {
 	fd = -1;
@@ -39,7 +26,6 @@ Serial::Serial()
 Serial::~Serial()
 {
 	closeSerial();
-	stopRecvThread();
 }
 
 bool Serial::openSerial(const char *path)
@@ -84,31 +70,16 @@ bool Serial::setSerial(speed_t speed)
 	return true;
 }
 
-bool Serial::writeData(const void *data, int len)
+int Serial::writeData(const void *data, int len)
 {
 	pthread_mutex_lock(&SendMutex);
 	int ret = write(fd, data, len);
 	pthread_mutex_unlock(&SendMutex);
 	if(ret < len){
 		log_message(ERROR, "write revalue = [%d]: %s", ret, strerror(errno));
-		return false;
+		return ret;
 	}
-
-	uint8_t *sbuf = (uint8_t *)data;
-	if(sbuf[1]==0x32){
-        log_message(INFO,"发送主动上传信息帧%d字节：",ret);
-    }else if(sbuf[1]==0x34){
-        log_message(INFO,"发送头车的信息帧%d字节：",ret);
-    }else if(sbuf[1]==0x35){
-        log_message(INFO,"发送固定车牌信息帧%d字节：",ret);
-    }else if(sbuf[1]==0x33){
-        log_message(INFO,"发送心跳帧%d字节：",ret);
-    }
-
-	string tmpStr = stringToHexstr((uint8_t *)data,ret);
-	log_message(INFO,"%s",tmpStr.c_str());
-
-	return true;
+	return ret;
 }
 int Serial::readData(void *buf, int len, int sec, int msec)
 {
@@ -141,36 +112,35 @@ void Serial::closeSerial(void)
 	fd = -1;
 }
 
-void *RecvThread(void *arg)
-{
-	log_message(INFO,"串口接收线程启动！");
-	Serial * serial = (Serial *)arg;
-	unsigned char rbuf[1024];
-	int ret = -1;
-	while(serial->RecvThreadFlag)
-	{
-		memset(rbuf,0,sizeof(rbuf));
-		ret = serial->readData(rbuf,sizeof(rbuf)-1,1,0);	//非阻塞，等待一秒读取数据
-		if(ret >0){
-			string tmpStr = stringToHexstr(rbuf,ret);
-			log_message(INFO,"串口接收%d字节：%s",ret,tmpStr.c_str());
-			Parsing_DataFrame(rbuf,ret);
-		}
-	}
-	return NULL;
-}
+// void *RecvThread(void *arg)
+// {
+// 	log_message(INFO,"串口接收线程启动！");
+// 	Serial * serial = (Serial *)arg;
+// 	unsigned char rbuf[1024];
+// 	int ret = -1;
+// 	while(serial->RecvThreadFlag)
+// 	{
+// 		memset(rbuf,0,sizeof(rbuf));
+// 		ret = serial->readData(rbuf,sizeof(rbuf)-1,1,0);	//非阻塞，等待一秒读取数据
+// 		if(ret >0){	
+// 			hex_message(INFO,"串口接收字节：",rbuf,ret);
+// 			// Parsing_DataFrame(rbuf,ret);
+// 		}
+// 	}
+// 	return NULL;
+// }
 
-void Serial::startRecvThread(void)
-{
-	if(RecvThreadFlag)
-		return ;
-	RecvThreadFlag = true;
-	pthread_create(&RecvId,NULL,RecvThread,this);
-}
-void Serial::stopRecvThread(void)
-{
-	if(!RecvThreadFlag)
-		return ;
-	RecvThreadFlag = false;
-	pthread_join(RecvId,NULL);
-}
+// void Serial::startRecvThread(void)
+// {
+// 	if(RecvThreadFlag)
+// 		return ;
+// 	RecvThreadFlag = true;
+// 	pthread_create(&RecvId,NULL,RecvThread,this);
+// }
+// void Serial::stopRecvThread(void)
+// {
+// 	if(!RecvThreadFlag)
+// 		return ;
+// 	RecvThreadFlag = false;
+// 	pthread_join(RecvId,NULL);
+// }

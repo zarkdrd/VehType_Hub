@@ -3,8 +3,23 @@
 #include "convert.h"
 #include "Get_Time.h"
 #include "Serial.h"
+#include "Udp.h"
 
-extern class Serial *g_serial;
+extern class Serial* g_serial;
+extern class Udp* g_udp;
+
+string stringToHexstr(uint8_t *srcStr,int len)
+{
+	string outStr;
+	char tmp[2]={0};
+
+	for(int i = 0; i<len; i++){
+		sprintf(tmp,"%02X ",srcStr[i]);
+		outStr.append(tmp);;
+	}
+
+	return outStr;
+}
 
 /*BCC异或校验码*/
 uint8_t BCC(uint8_t *data,int len)
@@ -16,11 +31,53 @@ uint8_t BCC(uint8_t *data,int len)
     return result;
 }
 
+// 发送数据接口
+bool SendData(const void *data, int len)
+{
+    int ret;
+#if COMMUNICATION
+    ret = g_serial->writeData(data,len);
+#else
+    ret = g_udp->UdpSend(data,len);
+#endif
+
+    if(ret<0){
+        log_message(INFO,"发送失败,返回值为%d",ret);
+        return false;
+    }
+	uint8_t *sbuf = (uint8_t *)data;
+	if(sbuf[1]==0x32){
+        log_message(INFO,"成功发送主动上传信息帧%d字节:",ret);
+    }else if(sbuf[1]==0x34){
+        log_message(INFO,"成功发送头车的信息帧%d字节:",ret);
+    }else if(sbuf[1]==0x35){
+        log_message(INFO,"成功发送固定车牌信息帧%d字节:",ret);
+    }else if(sbuf[1]==0x33){
+        log_message(INFO,"成功发送心跳帧%d字节:",ret);
+    }
+
+    hex_message(INFO,"",sbuf,ret);
+
+    return true;
+}
+
+// 接收数据
+int ReadData(void *buf, int len, int sec, int msec)
+{
+    int ret;
+#if COMMUNICATION
+    ret = g_serial->readData(buf,len,sec,msec);
+#else
+    ret = g_udp->UdpRecv(buf,len,sec,msec);
+#endif
+    return ret;
+}
+
 /*解析接收到的数据帧*/
 void Parsing_DataFrame(uint8_t *data,int len)
 {
     if(len < 16){
-        log_message(ERROR,"串口接收的数据异常:数据长度小于16字节，len=%d",len);
+        log_message(ERROR,"串口接收的数据异常:数据长度小于最少16字节，len=%d",len);
         return ;
     }
 
@@ -69,7 +126,7 @@ void HandleHeadVehRequest(uint8_t *vehPlateData,int len)
 void HandleFixedVehRequest(uint8_t *vehPlateData,int len)
 {
     char vehPlateGBK[12]  = {0};
-    char vehPlateUTF8[12] = {0};
+    char vehPlateUTF8[20] = {0};
     for(int i = 0; i<len; i++){
         if(vehPlateData[i] == 0x20)
             break;
@@ -157,8 +214,8 @@ int Send_VehicleFrame(uint8_t type, Response_Info info)
     //设置帧结束标志
     sbuf[31] = 0x3E;
 
-    //串口发送数据
-    bool ret = g_serial->writeData(sbuf,sizeof(sbuf));
+    //发送数据
+    bool ret = SendData(sbuf,sizeof(sbuf));
     if(!ret)
         return -1;
 
@@ -186,18 +243,20 @@ int Send_HeartBeat(void)
     //设置帧结束标志
     sbuf[22] = 0x3E;
 
-    //串口发送数据
-    bool ret = g_serial->writeData(sbuf,sizeof(sbuf));
+    //发送数据
+    bool ret = SendData(sbuf,sizeof(sbuf));
     return 0;
 }
 
-/*定时发送心跳跳线程*/
+/*定时发送心跳线程*/
 void *HeartBeatThread(void *arg)
 {
+    bool* pIsRunning = (bool*) arg;
+
     log_message(INFO,"定时发送心跳线程启动！");
     timeval t_start,t_end;
     gettimeofday(&t_start,NULL);
-    while(1){
+    while(*pIsRunning){
         gettimeofday(&t_end,NULL);
         //定时5秒
         if(Run_Timecnt(&t_start,&t_end) > 5*1000){
@@ -206,6 +265,27 @@ void *HeartBeatThread(void *arg)
         }
         usleep(100*1000);
     }
+    log_message(INFO,"定时发送心跳线程结束...");
+}
+
+/*接收线程*/
+void *RecvDataThread(void* arg)
+{
+    bool* pIsRunning = (bool*) arg;
+    log_message(INFO,"接收线程启动！");
+	unsigned char rbuf[1024];
+	int ret = -1;
+	while(*pIsRunning)
+	{
+		memset(rbuf,0,sizeof(rbuf));
+		ret = ReadData(rbuf,sizeof(rbuf)-1,1,0);	//非阻塞，等待一秒读取数据
+		if(ret >0){	
+			hex_message(INFO,"接收字节:",rbuf,ret);
+			Parsing_DataFrame(rbuf,ret);
+		}
+	}
+    log_message(INFO,"接收线程结束...");
+	return NULL;
 }
 
 /*获取"2021-09-10 16:17:00"字符串*/

@@ -8,6 +8,8 @@
 #ifndef _CMD_HANDLER_H_
 #define _CMD_HANDLER_H_
 
+#define COMMUNICATION   1   // 选择通信方式，1-串口，0-网口
+
 #include "AIVehTypeMng.h"
 
 enum {
@@ -30,5 +32,6 @@ int Send_HeartBeat(void);
 int Getchr_LocaltimeSec(unsigned char *chrLTime);
 //发送心跳帧线程
 void *HeartBeatThread(void *arg);
-
+//接收数据线程
+void *RecvDataThread(void* arg);
 #endif //_DEVICE_INIT_H_

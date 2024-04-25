@@ -64,8 +64,12 @@ private:
 
 void *http_server(void *arg)
 {
+    bool* pIsRunning = (bool*)arg;
+    log_message(INFO,"接收车型数据HTTP服务器线程启动!");
     MyServerApp app;
-    app.WaitForQuit();
-
+    while(*pIsRunning){
+        sleep(1);
+    }
+    log_message(INFO,"接收车型数据HTTP服务器线程结束...");
     return NULL;
 }

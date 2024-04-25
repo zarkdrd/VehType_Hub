@@ -12,8 +12,16 @@
 
 using std::string;
 
-string SerialPath(void);    //读取串口文件路径
+int UploadMode(void);
 
-int Select_Mode(void);      //车型设备模式选择
+int HeatSwitch(void);   
+
+string SerialPath(void);   
+
+int LocalPort();
+
+string RemoteIp(void);
+
+int RemotePort();
 
 #endif //_DEVICE_INIT_H_

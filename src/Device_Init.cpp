@@ -30,12 +30,12 @@ string SerialPath(void)
     return SerialPath.c_str();
 }
 
-// 车型设备模式选择
-int Select_Mode()
+// 读取车型设备上传模式
+int UploadMode()
 {
-    int Select_Mode;
+    int UploadMode;
     try{
-        Select_Mode = g_config.GetIntValue("MODE","Select_Mode",0);
+        UploadMode = g_config.GetIntValue("MODE","UploadMode",0);
     }catch(string Msg){
         log_message(ERROR,"读取配置文件失败，原因是：%s",Msg.c_str());
         return -1;
@@ -44,8 +44,84 @@ int Select_Mode()
         log_message(ERROR,"读取配置文件失败，原因未知");
         return -1;
     }
-    log_message(INFO,"读取到配置文件信息，[MODE.Select_Mode]:%u",Select_Mode);
+    log_message(INFO,"读取到配置文件信息，[MODE.UploadMode]:%d",UploadMode);
 
-    return Select_Mode;
+    return UploadMode;
+}
+
+// 读取心跳开关
+int HeatSwitch(void)
+{
+    int HeatSwitch;
+    try{
+        HeatSwitch = g_config.GetIntValue("MODE","HeatSwitch",0);
+    }catch(string Msg){
+        log_message(ERROR,"读取配置文件失败，原因是：%s",Msg.c_str());
+        return -1;
+    }
+    catch(...){
+        log_message(ERROR,"读取配置文件失败，原因未知");
+        return -1;
+    }
+    log_message(INFO,"读取到配置文件信息，[MODE.HeatSwitch]:%d",HeatSwitch);
+
+    return HeatSwitch;
+}
+
+// 读取本地Udp端口号
+int LocalPort()
+{
+    int LocalPort;
+    try{
+        LocalPort = g_config.GetIntValue("UDP","LocalPort",0);
+    }catch(string Msg){
+        log_message(ERROR,"读取配置文件失败，原因是：%s",Msg.c_str());
+        return -1;
+    }
+    catch(...){
+        log_message(ERROR,"读取配置文件失败，原因未知");
+        return -1;
+    }
+    log_message(INFO,"读取到配置文件信息，[UDP.LocalPort]:%d",LocalPort);
+
+    return LocalPort;
+}
+
+// 读取对方Udp的IP
+string RemoteIp(void)
+{
+    string RemoteIp;
+    try{
+        RemoteIp = g_config.GetStringValue("UDP","RemoteIp","getRemoteIp error");
+    }catch(string Msg){
+        log_message(ERROR,"读取配置文件失败，原因是：%s",Msg.c_str());
+        return NULL;
+    }
+    catch(...){
+        log_message(ERROR,"读取配置文件失败，原因未知");
+        return NULL;
+    }
+    log_message(INFO,"读取到配置文件信息，[UDP.RemoteIp]:%s",RemoteIp.c_str());
+    
+    return RemoteIp.c_str();
+}
+
+// 读取对方Udp端口号
+int RemotePort()
+{
+    int RemotePort;
+    try{
+        RemotePort = g_config.GetIntValue("UDP","RemotePort",0);
+    }catch(string Msg){
+        log_message(ERROR,"读取配置文件失败，原因是：%s",Msg.c_str());
+        return -1;
+    }
+    catch(...){
+        log_message(ERROR,"读取配置文件失败，原因未知");
+        return -1;
+    }
+    log_message(INFO,"读取到配置文件信息，[UDP.RemotePort]:%d",RemotePort);
+
+    return RemotePort;
 }
 

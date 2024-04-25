@@ -15,9 +15,8 @@
 
 using std::string;
 
-extern int g_select_mode;
-// 响应参数结构体
-Response_Info info;
+extern int g_upload_mode;
+
 
 AIVT_RequestHandLer::AIVT_RequestHandLer()
 {
@@ -76,7 +75,8 @@ void AIVT_RequestHandLer::handleRequest(HTTPServerRequest &request, HTTPServerRe
 
 void AIVT_RequestHandLer::handleRegResult(std::string &data)
 {
-
+    // 响应参数结构体
+    Response_Info info;
     Poco::JSON::Parser jsonParser;
     log_message(INFO,"handleRegResult:");
     Poco::JSON::Object::Ptr object = jsonParser.parse(data).extract<Poco::JSON::Object::Ptr>();
@@ -207,9 +207,9 @@ void AIVT_RequestHandLer::handleRegResult(std::string &data)
     log_message(INFO,"接收到车型数据 车牌:%s  车牌颜色：%s 车型:%s 轴数：%s",info.vehPlate.c_str(),info.vehPlateColor.c_str(),info.vehType.c_str(),info.axleCount.c_str());
     if(dataRelayFlag == 0x0F){
         //判断是否为主动模式/等待模式
-        if(g_select_mode == 1){
+        if(g_upload_mode == 1){
             Send_VehicleFrame(ACTIVE,info);
-        }else if(g_select_mode == 2){
+        }else if(g_upload_mode == 2){
             //上传数据到链表
             AIVehTypeMng::Instance().PushRegResult(info); 
 
@@ -252,11 +252,11 @@ void AIVT_RequestHandLer::handleVideoResult(std::string &data)
     Poco::JSON::Object::Ptr object = jsonParser.parse(data).extract<Poco::JSON::Object::Ptr>();
 
     // 是否有五秒短视频
-    if (object->get("videoBase64").isString()) {
-        info.vehVideo = object->get("videoBase64").toString();
-        // printf("info.vehVideo:%ld\n", info.vehVideo.size());
-        log_message(INFO,"info.vehVideo length:%ld", info.vehVideo.size());
-    }
+    // if (object->get("videoBase64").isString()) {
+    //     info.vehVideo = object->get("videoBase64").toString();
+    //     // printf("info.vehVideo:%ld\n", info.vehVideo.size());
+    //     log_message(INFO,"info.vehVideo length:%ld", info.vehVideo.size());
+    // }
 
 }
 

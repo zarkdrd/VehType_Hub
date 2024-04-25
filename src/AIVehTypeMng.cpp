@@ -7,7 +7,7 @@
 #include <unistd.h>
 using Poco::Net::HTTPServerParams;
 
-extern int g_select_mode;
+extern int g_upload_mode;
 pthread_t ClearList_id, UploadResult_id;
 
 AIVehTypeMng::AIVehTypeMng()
@@ -38,6 +38,7 @@ void *ClearListThread(void *pUser)
         pMng->ClearTimeoutList();
         sleep(30); // 60000毫秒 60s
     }
+    log_message(INFO,"检测超时清理车型信息线程结束...");
     return NULL;
 }
 
@@ -45,7 +46,7 @@ int AIVehTypeMng::Init()
 {
     readIniCfg();
     m_pHTTPServer = new HTTPServer(new RequestHandlerFactory, ServerSocket(m_nServerPort), new HTTPServerParams);
-    if(g_select_mode == 2)
+    if(g_upload_mode == 2)
         pthread_create(&ClearList_id, NULL, ClearListThread, this);
     return 0;
 }
@@ -55,9 +56,9 @@ void AIVehTypeMng::ClearTimeoutList()
     time_t curTime = time(NULL);
     log_message(INFO,"链表中有%d个元素",m_queRegResult.size());
     for (list<Response_Info>::iterator iter = m_queRegResult.begin(); iter != m_queRegResult.end();) {
-        log_message(INFO,"curTime - iter->nDelTime = %ld",(long)(curTime - iter->nDelTime));
+        // log_message(INFO,"curTime - iter->nDelTime = %ld",(long)(curTime - iter->nDelTime));
         if (curTime - iter->nDelTime > 60) { // 3600秒 一小时清一次
-            log_message(INFO,"超时60秒，清除车牌%s的车型信息",iter->vehPlate.c_str());
+            log_message(INFO,"清除超时60秒车牌%s的车型信息",iter->vehPlate.c_str());
             iter = m_queRegResult.erase(iter);
         } else {
             iter++;
@@ -69,9 +70,9 @@ void AIVehTypeMng::readIniCfg()
 {
     try {
         Poco::AutoPtr<Poco::Util::IniFileConfiguration> pConf(new Poco::Util::IniFileConfiguration("Config.ini"));
-        m_nServerPort = pConf->getInt("HTTP.ServerPort", 10001);
+        m_nServerPort = pConf->getInt("HTTP.ServerPort", 10000);
         printf("HTTP.ServerPort=%d\n",m_nServerPort);
-        log_message(INFO,"readIniCfg m_nServerPort:%d",m_nServerPort);
+        log_message(INFO,"读取到配置文件信息，[HTTP.ServerPort]:%d",m_nServerPort);
        
     } catch (Poco::Exception &exc) {
         log_message(ERROR,"Connect Server code=%d,%s",exc.code(),exc.displayText().c_str());
